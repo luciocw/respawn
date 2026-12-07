@@ -6,6 +6,8 @@ Run: python3 scripts/build_brand.py   (needs fontTools and rsvg-convert)
 from __future__ import annotations
 
 import math
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -16,8 +18,19 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "brand"
 
-DISPLAY = "/usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf"
-BODY = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+def find_font(env: str, family: str) -> str:
+    """Font file from an environment variable, else from fontconfig (fc-match)."""
+    path = os.environ.get(env)
+    if not path and shutil.which("fc-match"):
+        out = subprocess.run(["fc-match", "-f", "%{file}", family], capture_output=True, text=True)
+        path = out.stdout.strip()
+    if not path or not Path(path).exists():
+        raise SystemExit(f"Font '{family}' not found. Install it or set {env}=/path/to/font file.")
+    return path
+
+
+DISPLAY = find_font("RESPAWN_DISPLAY_FONT", "Archivo Black")
+BODY = find_font("RESPAWN_BODY_FONT", "Inter:medium")
 
 # Palette (keep in sync with brand/tokens.json)
 INK = "#111214"
@@ -97,6 +110,8 @@ def svg(w: float, h: float, body: str, title: str) -> str:
 
 
 def write(path: Path, content: str, png: list[tuple[str, int]] | None = None) -> None:
+    if png and not shutil.which("rsvg-convert"):
+        raise SystemExit("rsvg-convert not found. On a Mac: brew install librsvg")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content)
     for name, width in png or []:
