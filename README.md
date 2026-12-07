@@ -21,6 +21,8 @@ Respawn turns Dan Koe's "reset your life in one day" protocol into an app you us
 
 The MVP runs as a private page on claude.ai. Open it on your phone or Mac. Your answers save automatically to a private store only you can read, with a copy on the device as a fallback.
 
+Each section is stored as its own document and every edit saves only the field that changed, so the phone and the Mac can be open at the same time without overwriting each other. Changes from the other device appear live. If sync fails, a banner says so and your changes stay on the device until you reload.
+
 - **Reminders:** on the Day step, pick the date and tap "Add reminders to calendar". You get an `.ics` file with the six interrupts, each with an alert and its question.
 - **Export:** "Copy everything" or "Download as Markdown" on the Home screen.
 
@@ -46,10 +48,14 @@ scripts/
 All logos, icons and banners come from `scripts/build_brand.py`. Text is converted to outlines so the SVGs look the same everywhere.
 
 ```bash
+brew install librsvg fontconfig        # rsvg-convert and fc-match
 pip install fonttools
-# needs rsvg-convert (librsvg) and the Archivo Black + Inter fonts installed
+# install Archivo Black and Inter from Google Fonts, then:
 python3 scripts/build_brand.py
 ```
+
+If the fonts aren't found automatically, point to them:
+`RESPAWN_DISPLAY_FONT=/path/ArchivoBlack-Regular.ttf RESPAWN_BODY_FONT=/path/Inter-Medium.otf python3 scripts/build_brand.py`
 
 Change colours or banner copy at the top of the script and rerun it.
 
